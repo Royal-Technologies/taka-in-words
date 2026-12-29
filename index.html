@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taka in Words & Cheque Print Helper | টাকা কথায় রূপান্তর | Royal Technologies</title>
+    <meta name="description" content="Convert Bangladeshi Taka amounts to accurate English and Bangla words (Crore/Lakh & Million/Billion) with Paisa support, plus a precision Bank Cheque Preview & Print Helper calibrated in mm.">
+    <link rel="icon" href="https://www.royaltechbd.com/wp-content/uploads/2023/08/cropped-Logo-512-32x32.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="https://www.royaltechbd.com/wp-content/uploads/2023/08/cropped-Logo-512-180x180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="topbar no-print">
+        <div class="container topbar-inner">
+            <a class="brand" href="https://www.royaltechbd.com/" target="_blank" rel="noopener noreferrer" aria-label="Royal Technologies Home">
+                <img class="brand-logo" src="https://www.royaltechbd.com/wp-content/uploads/2026/09/Royal-Technologies-Logo.png" alt="Royal Technologies">
+            </a>
+            <nav class="top-actions" aria-label="Primary">
+                <a class="btn" href="https://www.royaltechbd.com/free-tools/" target="_blank" rel="noopener noreferrer">Free Tools</a>
+                <a class="btn" href="https://github.com/Royal-Technologies/taka-in-words" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <button class="btn btn-icon" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <span id="themeIcon" aria-hidden="true">🌙</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="hero no-print">
+            <div class="hero-badge">🇧🇩 English + বাংলা • Accurate 0–99 Dictionary</div>
+            <h1>Taka in Words &amp; Cheque Print Helper</h1>
+            <p class="hero-sub">যেকোনো টাকার অঙ্ক মুহূর্তেই সঠিক ইংরেজি ও বাংলা কথায় রূপান্তর করুন (কোটি/লক্ষ অথবা মিলিয়ন/বিলিয়ন) এবং মিলিমিটার-নির্ভুল ব্যাংক চেক প্রিন্ট করুন।</p>
+        </section>
+
+        <div class="tabs no-print" role="tablist" aria-label="Tool modes">
+            <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="converter">
+                💬 Taka in Words (কথায় রূপান্তর)
+            </button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="cheque">
+                🧾 Cheque Preview &amp; Print (চেক প্রিন্ট)
+            </button>
+        </div>
+
+        <!-- TAB 1: CONVERTER -->
+        <section id="tab-converter" class="tab-panel active no-print" role="tabpanel">
+            <div class="card">
+                <div class="amount-row">
+                    <div class="field amount-field">
+                        <label for="amountInput">Amount (টাকার পরিমাণ)</label>
+                        <div class="input-with-prefix">
+                            <span class="prefix">৳</span>
+                            <input type="text" id="amountInput" inputmode="decimal" placeholder="e.g. 12550000.50 or ১২৫৫০০০০.৫০" value="12550000.50">
+                        </div>
+                        <p class="alert-msg hidden" id="negativeWarn" role="alert">Negative numbers are not valid for bank cheques. Showing absolute value below.</p>
+                    </div>
+                    <div class="field system-field">
+                        <label>Numbering System (গণনা পদ্ধতি)</label>
+                        <div class="segmented" role="group" aria-label="Numbering system">
+                            <button type="button" class="seg-btn active" data-system="south_asian">BD / South Asian (কোটি/লক্ষ)</button>
+                            <button type="button" class="seg-btn" data-system="international">International (Million/Billion)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="presets">
+                    <span class="preset-label">Quick Presets:</span>
+                    <button type="button" class="chip" data-preset="500">৳ 500</button>
+                    <button type="button" class="chip" data-preset="12500">৳ 12,500</button>
+                    <button type="button" class="chip" data-preset="50000">৳ 50,000</button>
+                    <button type="button" class="chip" data-preset="125500.50">৳ 1,25,500.50</button>
+                    <button type="button" class="chip" data-preset="1000000">৳ 10,00,000</button>
+                    <button type="button" class="chip" data-preset="24575320.75">৳ 2,45,75,320.75</button>
+                    <button type="button" class="chip" data-preset="1000000000">৳ 100 Crore</button>
+                    <button type="button" class="chip chip-reset" id="resetAmountBtn">↺ Reset</button>
+                </div>
+
+                <div class="options-bar">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="optCurrency" checked>
+                        <span>Include "Taka" / "টাকা"</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="optOnly" checked>
+                        <span>Include "Only" / "মাত্র"</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <span>English Case:</span>
+                        <select id="optCase" class="mini-select">
+                            <option value="title">Title Case</option>
+                            <option value="upper">UPPERCASE</option>
+                            <option value="sentence">Sentence case</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="formatted-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Formatted (English)</span>
+                    <strong class="stat-value mono" id="fmtEn">৳ 1,25,50,000.50</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">অঙ্কে ফরম্যাট (বাংলা)</span>
+                    <strong class="stat-value bn" id="fmtBn">৳ ১,২৫,৫০,০০০.৫০</strong>
+                </div>
+            </div>
+
+            <div class="outputs-grid">
+                <div class="card output-card">
+                    <div class="output-head">
+                        <span class="lang-tag">EN • English Words</span>
+                        <button class="btn btn-primary btn-sm" id="copyEnBtn" type="button">Copy English</button>
+                    </div>
+                    <p class="word-output" id="outEn">—</p>
+                </div>
+
+                <div class="card output-card">
+                    <div class="output-head">
+                        <span class="lang-tag bn">বাং • বাংলা কথায়</span>
+                        <button class="btn btn-primary btn-sm" id="copyBnBtn" type="button">কপি বাংলা</button>
+                    </div>
+                    <p class="word-output bn" id="outBn">—</p>
+                </div>
+            </div>
+
+            <div class="cheque-cta">
+                <button class="btn" id="sendToChequeBtn" type="button">🧾 Open this amount in Cheque Print Helper →</button>
+            </div>
+        </section>
+
+        <!-- TAB 2: CHEQUE PREVIEW & PRINT -->
+        <section id="tab-cheque" class="tab-panel" role="tabpanel">
+            <div class="cheque-layout">
+                <div class="card cheque-controls no-print">
+                    <h2>Cheque Details (চেকের তথ্য)</h2>
+                    <div class="field">
+                        <label for="chqPayee">Payee Name (প্রাপকের নাম)</label>
+                        <input type="text" id="chqPayee" placeholder="e.g. Royal Technologies" value="Royal Technologies">
+                    </div>
+                    <div class="two-col">
+                        <div class="field">
+                            <label for="chqDate">Cheque Date (তারিখ)</label>
+                            <input type="date" id="chqDate">
+                        </div>
+                        <div class="field">
+                            <label for="chqAmount">Amount (৳)</label>
+                            <input type="text" id="chqAmount" inputmode="decimal" value="12550000.50">
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="field">
+                            <label for="chqLang">Words Language</label>
+                            <select id="chqLang">
+                                <option value="en">English Words</option>
+                                <option value="bn">বাংলা কথায়</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="chqDigits">Figure &amp; Date Digits</label>
+                            <select id="chqDigits">
+                                <option value="en">English (123)</option>
+                                <option value="bn">বাংলা (১২৩)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="toggle-stack">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="chqAcPayee" checked>
+                            <span>Show "A/C Payee Only" crossing stamp</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="chqBlankPrint">
+                            <span>Print text only (hide cheque background lines)</span>
+                        </label>
+                    </div>
+
+                    <details class="calibration-box">
+                        <summary>📐 Leaf Size &amp; Printer Alignment (mm)</summary>
+                        <div class="cal-body">
+                            <div class="two-col">
+                                <div class="field">
+                                    <label for="leafW">Width (mm)</label>
+                                    <input type="number" id="leafW" min="120" max="250" step="1" value="175">
+                                </div>
+                                <div class="field">
+                                    <label for="leafH">Height (mm)</label>
+                                    <input type="number" id="leafH" min="60" max="120" step="1" value="80">
+                                </div>
+                            </div>
+                            <p class="field-hint">Fine-tune X (left→right) and Y (top→bottom) offsets in millimetres for your bank's cheque leaf. Saved automatically in your browser.</p>
+                            <div class="offset-grid">
+                                <span>Global Shift</span>
+                                <input type="number" id="offGlobalX" step="0.5" value="0" aria-label="Global X offset mm">
+                                <input type="number" id="offGlobalY" step="0.5" value="0" aria-label="Global Y offset mm">
+
+                                <span>Date Boxes</span>
+                                <input type="number" id="offDateX" step="0.5" value="0" aria-label="Date X offset mm">
+                                <input type="number" id="offDateY" step="0.5" value="0" aria-label="Date Y offset mm">
+
+                                <span>Payee Line</span>
+                                <input type="number" id="offPayeeX" step="0.5" value="0" aria-label="Payee X offset mm">
+                                <input type="number" id="offPayeeY" step="0.5" value="0" aria-label="Payee Y offset mm">
+
+                                <span>Words Line</span>
+                                <input type="number" id="offWordsX" step="0.5" value="0" aria-label="Words X offset mm">
+                                <input type="number" id="offWordsY" step="0.5" value="0" aria-label="Words Y offset mm">
+
+                                <span>Amount Box</span>
+                                <input type="number" id="offAmtX" step="0.5" value="0" aria-label="Amount X offset mm">
+                                <input type="number" id="offAmtY" step="0.5" value="0" aria-label="Amount Y offset mm">
+
+                                <span>A/C Stamp</span>
+                                <input type="number" id="offStampX" step="0.5" value="0" aria-label="Stamp X offset mm">
+                                <input type="number" id="offStampY" step="0.5" value="0" aria-label="Stamp Y offset mm">
+                            </div>
+                            <div class="offset-header-hint">Columns: Element | X (mm) | Y (mm)</div>
+                            <button class="btn btn-sm" id="resetCalBtn" type="button">Reset Offsets to Default</button>
+                        </div>
+                    </details>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="printChequeBtn" type="button">🖨️ Print Cheque</button>
+                        <button class="btn" id="syncFromConvBtn" type="button">↻ Sync Amount</button>
+                    </div>
+                </div>
+
+                <div class="card cheque-preview-wrap">
+                    <div class="preview-head no-print">
+                        <h3>Live Cheque Preview <span class="mono" id="leafSizeLabel">175mm × 80mm</span></h3>
+                        <span class="field-hint">Tip: In Print dialog, set Scale = 100% and Margins = None.</span>
+                    </div>
+                    <div class="cheque-scroll">
+                        <div class="cheque-canvas" id="chequeCanvas">
+                            <div class="chq-bg-guide" aria-hidden="true">
+                                <div class="guide-bank">BANGLADESH BANK LEAF PREVIEW (175 × 80 mm)</div>
+                                <div class="guide-date-label">DATE</div>
+                                <div class="guide-pay-label">Pay</div>
+                                <div class="guide-pay-line"></div>
+                                <div class="guide-words-label">The sum of Taka</div>
+                                <div class="guide-words-line1"></div>
+                                <div class="guide-words-line2"></div>
+                                <div class="guide-amt-box"><span class="guide-taka-sign">৳</span></div>
+                                <div class="guide-sig-line">Authorized Signature</div>
+                                <div class="guide-micr">⑆ 0123456 ⑆ 0000000000000 ⑈ 00</div>
+                            </div>
+
+                            <!-- Printable Fields -->
+                            <div class="chq-field chq-stamp" id="chqStampEl">A/C PAYEE ONLY</div>
+                            <div class="chq-field chq-date-boxes" id="chqDateEl">
+                                <span>D</span><span>D</span><span>M</span><span>M</span><span>Y</span><span>Y</span><span>Y</span><span>Y</span>
+                            </div>
+                            <div class="chq-field chq-payee" id="chqPayeeEl">Royal Technologies</div>
+                            <div class="chq-field chq-words" id="chqWordsEl">—</div>
+                            <div class="chq-field chq-amount" id="chqAmountEl">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS & FAQ -->
+        <section class="info-section no-print">
+            <div class="card info-card">
+                <h2>How It Works (ব্যবহারবিধি)</h2>
+                <div class="steps-grid">
+                    <div class="step">
+                        <span class="step-num">1</span>
+                        <h3>Enter Amount</h3>
+                        <p>Type any amount in English or Bangla digits (e.g., <code>125500.50</code> or <code>১২৫৫০০.৫০</code>). Commas and Paisa are handled automatically.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">2</span>
+                        <h3>Choose System</h3>
+                        <p>Switch between South Asian (Crore / Lakh / কোটি / লক্ষ) and International (Billion / Million) formats instantly.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">3</span>
+                        <h3>Preview &amp; Print Cheque</h3>
+                        <p>Open the Cheque tab, test-print on plain A4/cut paper first, nudge X/Y offsets in millimetres, then print onto the actual leaf.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card faq-card">
+                <h2>Frequently Asked Questions</h2>
+                <details>
+                    <summary>Which Bangla spelling standard is used for numbers 0–99?</summary>
+                    <p>Every integer from <code>০</code> (শূন্য) to <code>৯৯</code> (নিরানব্বই) uses its exact unique Bengali word (e.g., উনিশ, পঁচিশ, ছত্রিশ, আটত্রিশ, সাতচল্লিশ, উনপঞ্চাশ, পঁচাত্তর, উননব্বই, নিরানব্বই).</p>
+                </details>
+                <details>
+                    <summary>How do I align text accurately on my bank's cheque leaf?</summary>
+                    <p>Standard Bangladeshi cheque leaves are typically <strong>175mm × 80mm</strong> (or similar). Print a test copy on plain paper trimmed to the same size, hold it against your cheque leaf over light, adjust the X/Y offsets in <code>mm</code>, and set browser print Scale to <strong>100% (Actual Size)</strong> with Margins set to <strong>None</strong>.</p>
+                </details>
+                <details>
+                    <summary>Can I type amounts larger than 99 Crore?</summary>
+                    <p>Yes! Amounts of 100 Crore or more recursively use South Asian grouping (e.g., <code>1,00,00,00,000</code> → <em>One Hundred Crore Taka Only</em> / <em>একশত কোটি টাকা মাত্র</em>) using exact <code>BigInt</code> integer arithmetic so large numbers never lose precision.</p>
+                </details>
+                <details>
+                    <summary>Reference: Complete Bangla 0–99 Number Dictionary</summary>
+                    <div id="bnDictTable" class="dict-grid"></div>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="site-footer no-print">
+        <p>
+            Developed by <a href="https://www.royaltechbd.com/" target="_blank" rel="noopener noreferrer">Royal Technologies</a>
+            &bull; <a href="https://www.royaltechbd.com/free-tools/" target="_blank" rel="noopener noreferrer">More Free Tools</a>
+            &bull; Open Source on <a href="https://github.com/Royal-Technologies/taka-in-words" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
+    </footer>
+</body>
+</html>
